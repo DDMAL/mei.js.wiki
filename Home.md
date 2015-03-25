@@ -32,4 +32,14 @@ This is simply a string convention for the event messages.
 
 # Storage Manager
 
-It is recognized that many different components will need access to a representation of the MEI file. 
+It is recognized that many different components will need access to a representation of the MEI file that has been loaded in the browser. This proposal is to create a MEI Storage Manager component that will serve as a 'gatekeeper' to accessing, transforming, and validating changes to a canonical representation of the MEI file. 
+
+There are three types of access to the canonical data that we can envison:
+ - Some components will just need 'read-only' access to the canonical representation.
+ - Some components will need read/write access to the canonical representation.
+ - Some components will need to validate changes to the canonical representation to verify that it is in a consistent state.
+
+The most complex access is the read/write component. To prevent multiple components from making conflicting changes to the canonical representation, the read write component should first request a lock from the storage manager. If the representation is already locked (due to another update taking place), the storage manager will not grant the lock, and the component should wait. **[NB: Should we have a 'waiting for lock' queue?]**
+
+If the storage manager grants the lock it will return a unique key. The component must then provide the key to its request to change the canonical representation. When the change has finished, the storage manager will invalidate the key and release the lock automatically.
+
